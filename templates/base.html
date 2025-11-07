@@ -16,6 +16,13 @@
             background-color: #f8f9fa;
             color: #333;
             line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        /* Mode nuit */
+        body.dark-mode {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
         }
         
         header {
@@ -25,16 +32,32 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode header {
+            background-color: #2d2d2d;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
         }
         
         .logo {
             font-size: 24px;
             font-weight: bold;
             color: #2c5530;
+            transition: color 0.3s ease;
+        }
+
+        body.dark-mode .logo {
+            color: #7ba05b;
         }
         
         .logo span {
             color: #7ba05b;
+            transition: color 0.3s ease;
+        }
+
+        body.dark-mode .logo span {
+            color: #9bc085;
         }
         
         nav ul {
@@ -54,9 +77,17 @@
             font-weight: 500;
             transition: color 0.3s;
         }
+
+        body.dark-mode nav ul li a {
+            color: #e0e0e0;
+        }
         
         nav ul li a:hover {
             color: #2c5530;
+        }
+
+        body.dark-mode nav ul li a:hover {
+            color: #9bc085;
         }
         
         .btn-connect {
@@ -104,6 +135,11 @@
             gap: 15px;
             font-size: 14px;
             color: #666;
+            transition: color 0.3s ease;
+        }
+
+        body.dark-mode .user-info {
+            color: #b0b0b0;
         }
 
         .user-role {
@@ -130,6 +166,11 @@
         
         main {
             min-height: calc(100vh - 140px);
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode main {
+            background-color: #1a1a1a;
         }
         
         footer {
@@ -138,6 +179,47 @@
             text-align: center;
             padding: 20px;
             margin-top: 60px;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode footer {
+            background-color: #1e3a22;
+        }
+
+        /* Bouton mode jour/nuit */
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .theme-toggle:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-mode .theme-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .theme-toggle i {
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .sun-icon {
+            color: #ffa500;
+        }
+
+        .moon-icon {
+            color: #f0f0f0;
         }
 
         /* Responsive */
@@ -155,8 +237,19 @@
             nav ul {
                 gap: 10px;
             }
+
+            .theme-toggle {
+                width: 35px;
+                height: 35px;
+            }
+
+            .theme-toggle i {
+                font-size: 18px;
+            }
         }
     </style>
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
     <header {% if session.user_id %}class="header-connected"{% endif %}>
@@ -166,6 +259,12 @@
             <ul>
                 {% if session.user_id %}
                     <!-- HEADER QUAND L'UTILISATEUR EST CONNECTÉ -->
+                    <li>
+                        <button class="theme-toggle" id="themeToggle" title="Changer le thème">
+                            <i class="fas fa-sun sun-icon"></i>
+                            <i class="fas fa-moon moon-icon" style="display: none;"></i>
+                        </button>
+                    </li>
                     <li class="user-info">
                         <span>Bonjour, <strong>{{ session.user_name }}</strong></span>
                         <span class="user-role">{{ session.user_role }}</span>
@@ -178,6 +277,12 @@
                     </li>
                 {% else %}
                     <!-- HEADER QUAND L'UTILISATEUR N'EST PAS CONNECTÉ -->
+                    <li>
+                        <button class="theme-toggle" id="themeToggle" title="Changer le thème">
+                            <i class="fas fa-sun sun-icon"></i>
+                            <i class="fas fa-moon moon-icon" style="display: none;"></i>
+                        </button>
+                    </li>
                     <li><a href="{{ url_for('home') }}">Accueil</a></li>
                     <li><a href="{{ url_for('login') }}" class="btn-connect">Se connecter</a></li>
                 {% endif %}
@@ -197,6 +302,82 @@
         // Confirmation de déconnexion
         function confirmLogout() {
             return confirm('Êtes-vous sûr de vouloir vous déconnecter ?');
+        }
+
+        // Gestion du mode jour/nuit
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('themeToggle');
+            const body = document.body;
+            const sunIcon = themeToggle.querySelector('.fa-sun');
+            const moonIcon = themeToggle.querySelector('.fa-moon');
+
+            // Vérifier le thème sauvegardé
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                enableDarkMode();
+            }
+
+            themeToggle.addEventListener('click', function() {
+                if (body.classList.contains('dark-mode')) {
+                    disableDarkMode();
+                } else {
+                    enableDarkMode();
+                }
+            });
+
+            function enableDarkMode() {
+                body.classList.add('dark-mode');
+                sunIcon.style.display = 'none';
+                moonIcon.style.display = 'block';
+                localStorage.setItem('theme', 'dark');
+            }
+
+            function disableDarkMode() {
+                body.classList.remove('dark-mode');
+                sunIcon.style.display = 'block';
+                moonIcon.style.display = 'none';
+                localStorage.setItem('theme', 'light');
+            }
+
+            // Appliquer le thème à tous les dashboards
+            function applyThemeToAllDashboards() {
+                const iframes = document.querySelectorAll('iframe');
+                iframes.forEach(iframe => {
+                    try {
+                        const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                        if (savedTheme === 'dark') {
+                            iframeDoc.body.classList.add('dark-mode');
+                        } else {
+                            iframeDoc.body.classList.remove('dark-mode');
+                        }
+                    } catch (e) {
+                        // Gérer les erreurs CORS
+                        console.log('Impossible d\'appliquer le thème à l\'iframe:', e);
+                    }
+                });
+            }
+
+            // Réappliquer le thème quand la page change
+            observeDOMChanges();
+        });
+
+        // Observer les changements du DOM pour réappliquer le thème
+        function observeDOMChanges() {
+            const observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    if (mutation.addedNodes.length) {
+                        const savedTheme = localStorage.getItem('theme');
+                        if (savedTheme === 'dark') {
+                            document.body.classList.add('dark-mode');
+                        }
+                    }
+                });
+            });
+
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
         }
     </script>
 </body>
