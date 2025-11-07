@@ -1,0 +1,691 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de Bord Admin - ImpactTracker{% endblock %}
+
+{% block content %}
+<div class="dashboard-admin">
+    <!-- Bannière d'information -->
+    <div class="alert alert-info">
+        <strong>💡 Information importante :</strong> L'administrateur crée les chefs de projet et leurs projets associés en une seule opération.
+    </div>
+
+    <!-- En-tête du dashboard -->
+    <div class="dashboard-header">
+        <h1>Tableau de Bord Administrateur</h1>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="openModal('modalChefProjet')">
+                👥 Créer Chef de Projet & Projet
+            </button>
+            <!-- BOUTON DÉCONNEXION AJOUTÉ ICI -->
+           
+        </div>
+    </div>
+
+    <!-- Statistiques globales -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <h3>{{ total_chefs_projet }}</h3>
+                <p>Chefs de Projet</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📁</div>
+            <div class="stat-info">
+                <h3>{{ total_projets }}</h3>
+                <p>Projets Actifs</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-info">
+                <h3>{{ total_dons|round(2) }}€</h3>
+                <p>Dons Collectés</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">👤</div>
+            <div class="stat-info">
+                <h3>{{ total_donateurs }}</h3>
+                <p>Donateurs</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Projets -->
+    <section class="section">
+        <h2>📋 Gestion des Projets</h2>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nom du Projet</th>
+                        <th>Chef de Projet</th>
+                        <th>Date Création</th>
+                        <th>Dons Collectés</th>
+                        <th>Indicateurs</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for projet in projets %}
+                    <tr>
+                        <td>{{ projet.nom }}</td>
+                        <td>
+                            {% if projet.nom_complet %}
+                                {{ projet.nom_complet }}
+                            {% else %}
+                                <span class="warning">Aucun chef assigné</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ projet.date_creation.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ projet.total_dons|round(2) }}€</td>
+                        <td>{{ projet.nombre_indicateurs }}</td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-danger" 
+                                    onclick="deleteProjet({{ projet.id }})">
+                                🗑️ Supprimer
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Section Chefs de Projet -->
+    <section class="section">
+        <h2>👥 Gestion des Chefs de Projet</h2>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nom Complet</th>
+                        <th>Email</th>
+                        <th>Date Création</th>
+                        <th>Projet Assigné</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for chef in chefs_projet %}
+                    <tr>
+                        <td>{{ chef.nom_complet }}</td>
+                        <td>{{ chef.courriel }}</td>
+                        <td>{{ chef.date_creation.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            {% if chef.projet_nom %}
+                                {{ chef.projet_nom }}
+                            {% else %}
+                                <span class="warning">Aucun projet</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-warning" 
+                                    onclick="editChefProjet({{ chef.id }})">
+                                ✏️ Modifier
+                            </button>
+                            <button class="btn btn-sm btn-danger" 
+                                    onclick="deleteChefProjet({{ chef.id }})">
+                                🗑️ Supprimer
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #666;">
+                            Aucun chef de projet trouvé
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Section Donateurs -->
+    <section class="section">
+        <h2>💰 Gestion des Donateurs</h2>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nom Complet</th>
+                        <th>Email</th>
+                        <th>Total Dons</th>
+                        <th>Date Inscription</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for donateur in donateurs %}
+                    <tr>
+                        <td>{{ donateur.nom_complet }}</td>
+                        <td>{{ donateur.courriel }}</td>
+                        <td>{{ donateur.total_dons|round(2) }}€</td>
+                        <td>{{ donateur.date_creation.strftime('%d/%m/%Y') }}</td>
+                        <td class="actions">
+                            <button class="btn btn-sm btn-danger" 
+                                    onclick="deleteDonateur({{ donateur.id }})">
+                                🗑️ Supprimer
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<!-- Modal Créer Chef de Projet ET Projet -->
+<div id="modalChefProjet" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('modalChefProjet')">&times;</span>
+        <h2>👥 Créer Chef de Projet & Projet</h2>
+        
+        <!-- FORMULAIRE SIMPLE sans JavaScript -->
+        <form method="POST" action="/create_chef_projet">
+            <!-- Informations du Chef de Projet -->
+            <div class="form-section">
+                <h3>Informations du Chef de Projet</h3>
+                <div class="form-group">
+                    <label>Nom Complet *</label>
+                    <input type="text" name="nom_complet" required value="Test Chef">
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" name="courriel" required value="test@chef.com">
+                </div>
+                <div class="form-group">
+                    <label>Mot de Passe *</label>
+                    <input type="password" name="mot_de_passe" required value="test123">
+                </div>
+            </div>
+
+            <!-- Informations du Projet -->
+            <div class="form-section">
+                <h3>Informations du Projet</h3>
+                <div class="form-group">
+                    <label>Nom du Projet *</label>
+                    <input type="text" name="nom_projet" required value="Projet Test">
+                </div>
+            </div>
+
+            <!-- Boutons SIMPLES -->
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-cancel" onclick="closeModal('modalChefProjet')">
+                    ❌ Annuler
+                </button>
+                <button type="submit" class="btn btn-submit">
+                    ✅ Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Modifier Chef de Projet -->
+<div id="modalEditChefProjet" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('modalEditChefProjet')">&times;</span>
+        <h2>✏️ Modifier Chef de Projet</h2>
+        <form id="editChefProjetForm" method="POST">
+            <div class="form-group">
+                <label>Nom Complet *</label>
+                <input type="text" name="nom_complet" id="edit_nom_complet" required>
+            </div>
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" name="courriel" id="edit_courriel" required>
+            </div>
+            <div class="form-group">
+                <label>Nouveau Mot de Passe (laisser vide pour ne pas changer)</label>
+                <input type="password" name="mot_de_passe" id="edit_mot_de_passe">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Modifier</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modalEditChefProjet')">Annuler</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.dashboard-admin {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.alert {
+    padding: 15px;
+    background: #e3f2fd;
+    border-left: 4px solid #2196f3;
+    margin-bottom: 20px;
+    border-radius: 4px;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+}
+
+.stat-info h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    color: #2c5530;
+}
+
+.stat-info p {
+    margin: 5px 0 0 0;
+    color: #666;
+}
+
+.section {
+    margin-bottom: 40px;
+}
+
+.section h2 {
+    color: #2c5530;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #7ba05b;
+}
+
+.table-container {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.data-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #2c5530;
+}
+
+.actions {
+    display: flex;
+    gap: 5px;
+}
+
+.btn {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    text-align: center;
+}
+
+.btn-primary { background: #2c5530; color: white; }
+.btn-success { background: #28a745; color: white; }
+.btn-warning { background: #ffc107; color: black; }
+.btn-danger { background: #dc3545; color: white; }
+.btn-info { background: #17a2b8; color: white; }
+.btn-secondary { background: #6c757d; color: white; }
+
+.btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+.btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+.warning {
+    color: #dc3545;
+    font-style: italic;
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background: white;
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+}
+
+.close {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-section {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.form-section h3 {
+    color: #2c5530;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.form-section:last-child {
+    border-bottom: none;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 25px;
+}
+
+/* Style pour le bouton de déconnexion */
+.btn-danger {
+    background: #dc3545;
+    color: white;
+    border: none;
+}
+
+.btn-danger:hover {
+    background: #c82333;
+    color: white;
+}
+
+/* Modal centré */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+/* Fermeture */
+.close {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    font-size: 24px;
+    cursor: pointer;
+    color: #666;
+}
+
+.close:hover {
+    color: #000;
+}
+
+/* Titre */
+h2 {
+    margin: 0 0 20px 0;
+    color: #2c5530;
+    text-align: center;
+}
+
+/* Formulaire */
+form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.form-section {
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.form-section h3 {
+    color: #2c5530;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #333;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #2c5530;
+    box-shadow: 0 0 5px rgba(44, 85, 48, 0.3);
+}
+
+/* Boutons en bas */
+.modal-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.btn-submit {
+    background: #2c5530;
+    color: white;
+}
+
+.btn-cancel {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-submit:hover {
+    background: #1e3a23;
+}
+
+.btn-cancel:hover {
+    background: #545b62;
+}
+
+/* Scrollbar pour le formulaire si besoin */
+form::-webkit-scrollbar {
+    width: 6px;
+}
+
+form::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+form::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+form::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+</style>
+
+<script>
+function openModal(modalId) {
+    document.getElementById(modalId).style.display = 'block';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+function deleteProjet(projetId) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce projet ? Cette action supprimera également tous les dons et indicateurs associés.')) {
+        window.location.href = "{{ url_for('delete_projet') }}?id=" + projetId;
+    }
+}
+
+function editChefProjet(chefId) {
+    // Récupérer les données du chef via AJAX
+    fetch(`/get_chef_projet/${chefId}`)
+        .then(response => response.json())
+        .then(chef => {
+            document.getElementById('edit_nom_complet').value = chef.nom_complet;
+            document.getElementById('edit_courriel').value = chef.courriel;
+            document.getElementById('editChefProjetForm').action = `/edit_chef_projet/${chefId}`;
+            openModal('modalEditChefProjet');
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors du chargement des données du chef de projet');
+        });
+}
+
+function deleteChefProjet(chefId) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce chef de projet ? Cette action est irréversible.')) {
+        window.location.href = "{{ url_for('delete_chef_projet') }}?id=" + chefId;
+    }
+}
+
+function deleteDonateur(donateurId) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce donateur ?')) {
+        window.location.href = "{{ url_for('delete_donateur') }}?id=" + donateurId;
+    }
+}
+
+// Fermer les modales en cliquant à l'extérieur
+window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+    }
+}
+
+// Gestion spécifique du formulaire chef/projet
+document.addEventListener('DOMContentLoaded', function() {
+    console.log("Page chargée");
+    
+    const form = document.querySelector('form[action="/create_chef_projet"]');
+    if (form) {
+        console.log("✅ Formulaire trouvé");
+        
+        form.addEventListener('submit', function(e) {
+            console.log("📤 Formulaire soumis!");
+            console.log("Données:", {
+                nom_complet: this.nom_complet.value,
+                courriel: this.courriel.value,
+                nom_projet: this.nom_projet.value
+            });
+            
+            // FERMER le modal immédiatement après soumission
+            setTimeout(() => {
+                closeModal('modalChefProjet');
+            }, 100);
+        });
+    } else {
+        console.log("❌ Formulaire NON trouvé");
+    }
+});
+</script>
+{% endblock %}

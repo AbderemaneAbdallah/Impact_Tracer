@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Indicateurs - {{ projet.nom }} - ImpactTracker{% endblock %}
+
+{% block content %}
+<div class="indicateurs-page">
+    <div class="page-header">
+        <h1>📊 Indicateurs - {{ projet.nom }}</h1>
+        <a href="{{ url_for('dashboard_chef') }}" class="btn btn-secondary">← Retour au Dashboard</a>
+    </div>
+
+    <!-- Formulaire Ajouter Indicateur -->
+    <section class="section">
+        <h2>➕ Ajouter un Indicateur</h2>
+        <div class="form-container">
+            <form method="POST" action="{{ url_for('ajouter_indicateur') }}">
+                <input type="hidden" name="projet_id" value="{{ projet.id }}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Libellé de l'indicateur *</label>
+                        <input type="text" name="libelle" required placeholder="Ex: Nombre d'écoles construites">
+                    </div>
+                    <div class="form-group">
+                        <label>Objectif</label>
+                        <input type="number" name="objectif" step="0.01" placeholder="Ex: 10">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">➕ Ajouter l'Indicateur</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Liste des Indicateurs -->
+    <section class="section">
+        <h2>📈 Indicateurs du Projet</h2>
+        {% if indicateurs %}
+        <div class="indicateurs-grid">
+            {% for indicateur in indicateurs %}
+            <div class="indicateur-card">
+                <div class="indicateur-header">
+                    <h3>{{ indicateur.libelle }}</h3>
+                    <span class="badge">Objectif: {{ indicateur.objectif if indicateur.objectif else 'Non défini' }}</span>
+                </div>
+                <div class="indicateur-body">
+                    <p><strong>Créé le:</strong> {{ indicateur.date_creation.strftime('%d/%m/%Y') }}</p>
+                    
+                    <!-- Formulaire Saisir Valeur -->
+                    <form method="POST" action="{{ url_for('saisir_valeur_indicateur') }}" class="valeur-form">
+                        <input type="hidden" name="indicateur_id" value="{{ indicateur.id }}">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Saisir la valeur actuelle:</label>
+                                <input type="number" name="valeur" step="0.01" required placeholder="Ex: 5">
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-success">💾 Enregistrer</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Historique des valeurs -->
+                    <div class="historique-valeurs">
+                        <h4>📋 Historique des valeurs:</h4>
+                        {% if indicateur.valeurs %}
+                            <ul>
+                            {% for valeur in indicateur.valeurs %}
+                                <li>
+                                    {{ valeur.valeur }} 
+                                    (saisi le {{ valeur.date_saisie.strftime('%d/%m/%Y') }})
+                                </li>
+                            {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="no-data">Aucune valeur saisie pour le moment</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-indicateurs">
+            <p>📝 Aucun indicateur défini pour ce projet.</p>
+            <p>Commencez par ajouter votre premier indicateur ci-dessus.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<style>
+.indicateurs-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.form-container {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.indicateurs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 20px;
+}
+
+.indicateur-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.indicateur-header {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.indicateur-header h3 {
+    margin: 0;
+    color: #2c5530;
+}
+
+.badge {
+    background: #7ba05b;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+}
+
+.indicateur-body {
+    padding: 20px;
+}
+
+.valeur-form {
+    margin: 15px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.historique-valeurs {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+.historique-valeurs h4 {
+    margin: 0 0 10px 0;
+    color: #555;
+}
+
+.historique-valeurs ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.historique-valeurs li {
+    margin-bottom: 5px;
+    color: #666;
+}
+
+.no-data {
+    color: #999;
+    font-style: italic;
+}
+
+.no-indicateurs {
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.no-indicateurs p {
+    margin: 10px 0;
+    color: #666;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord Donateur{% endblock %}
+
+{% block content %}
+<div class="dashboard-donateur" style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    
+    <!-- Titre principal centré -->
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <h1 style="color: #2c5530; font-size: 2.5rem; margin-bottom: 1rem;">💰 Tableau de Bord Donateur</h1>
+        <p style="color: #666; font-size: 1.1rem;">Suivez vos investissements et découvrez de nouveaux projets à soutenir</p>
+    </div>
+    
+    <!-- Information du chef de projet -->
+    {% if chef_info %}
+    <div style="background: #e8f5e8; padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; border-left: 4px solid #27ae60; text-align: center;">
+        <h3 style="color: #2c5530; margin-bottom: 0.5rem;">👨‍💼 Votre Chef de Projet</h3>
+        <p style="margin: 0; color: #555; font-size: 1.1rem;">
+            <strong>{{ chef_info.nom_complet }}</strong> - {{ chef_info.courriel }}
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Statistiques principales -->
+    <div style="background: linear-gradient(135deg, #2c5530 0%, #27ae60 100%); color: white; padding: 3rem; border-radius: 15px; margin-bottom: 3rem; text-align: center; box-shadow: 0 10px 30px rgba(44, 85, 48, 0.3);">
+        <div style="font-size: 4rem; margin-bottom: 1rem;">💰</div>
+        <h2 style="font-size: 3rem; margin-bottom: 0.5rem; font-weight: bold;">{{ "%.2f"|format(total_dons) }} €</h2>
+        <p style="font-size: 1.3rem; opacity: 0.9; margin-bottom: 1rem;">Montant total investi</p>
+        <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 10px; display: inline-block;">
+            <p style="margin: 0; font-size: 1.1rem; font-weight: bold;">{{ nombre_projets_soutenus }} projet(s) soutenu(s)</p>
+        </div>
+    </div>
+
+    <!-- Section 1: Mes projets soutenus -->
+    <div style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 3rem;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h2 style="color: #2c5530; font-size: 1.8rem; margin-bottom: 0.5rem;"> Mes Projets Soutenus</h2>
+            <p style="color: #666; font-size: 1rem;">Les projets que vous avez financés</p>
+        </div>
+        
+        {% if projets_soutenus and nombre_projets_soutenus > 0 %}
+        <div class="table-container">
+            <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="padding: 12px 15px; text-align: left; background: #f8f9fa; font-weight: 600; color: #2c5530; border-bottom: 1px solid #eee;">Projet</th>
+                        <th style="padding: 12px 15px; text-align: left; background: #f8f9fa; font-weight: 600; color: #2c5530; border-bottom: 1px solid #eee;">Chef de Projet</th>
+                        <th style="padding: 12px 15px; text-align: left; background: #f8f9fa; font-weight: 600; color: #2c5530; border-bottom: 1px solid #eee;">Votre Investissement</th>
+                        <th style="padding: 12px 15px; text-align: left; background: #f8f9fa; font-weight: 600; color: #2c5530; border-bottom: 1px solid #eee;">Nombre de Dons</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for projet in projets_soutenus %}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 12px 15px;">{{ projet.nom }}</td>
+                        <td style="padding: 12px 15px;">{{ projet.chef_nom }}</td>
+                        <td style="padding: 12px 15px; font-weight: bold; color: #27ae60;">{{ "%.2f"|format(projet.montant_total) }} €</td>
+                        <td style="padding: 12px 15px;">{{ projet.nombre_dons }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #7f8c8d;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">💸</div>
+            <h3 style="color: #2c5530; margin-bottom: 1rem;">Aucun projet soutenu pour le moment</h3>
+            <p style="font-size: 1rem;">Explorez les projets disponibles ci-dessous pour faire votre premier investissement.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Section 2: Tous les projets disponibles -->
+    <div style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h2 style="color: #2c5530; font-size: 1.8rem; margin-bottom: 0.5rem;"> Tous les Projets Disponibles</h2>
+            <p style="color: #666; font-size: 1rem;">Soutenez n'importe quel projet présent dans la base de données</p>
+        </div>
+        
+        {% if projets %}
+        <div class="table-container">
+            <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="padding: 12px 15px; text-align: left; background: #f8f9fa; font-weight: 600; color: #2c5530; border-bottom: 1px solid #eee;">Projet</th>
+                        <th style="padding: 12px 15px; text-align: left; background: #f8f9fa; font-weight: 600; color: #2c5530; border-bottom: 1px solid #eee;">Chef de Projet</th>
+                        <th style="padding: 12px 15px; text-align: left; background: #f8f9fa; font-weight: 600; color: #2c5530; border-bottom: 1px solid #eee;">Date Création</th>
+                        <th style="padding: 12px 15px; text-align: left; background: #f8f9fa; font-weight: 600; color: #2c5530; border-bottom: 1px solid #eee;">Indicateurs</th>
+                        <th style="padding: 12px 15px; text-align: left; background: #f8f9fa; font-weight: 600; color: #2c5530; border-bottom: 1px solid #eee;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for projet in projets %}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 12px 15px;">{{ projet.nom }}</td>
+                        <td style="padding: 12px 15px;">{{ projet.chef_nom }}</td>
+                        <td style="padding: 12px 15px;">{{ projet.date_creation.strftime('%d/%m/%Y') }}</td>
+                        <td style="padding: 12px 15px;">{{ projet.nb_indicateurs }}</td>
+                        <td style="padding: 12px 15px;">
+                            <form method="POST" action="{{ url_for('faire_don') }}" style="display: flex; gap: 10px; align-items: center;">
+                                <input type="hidden" name="projet_id" value="{{ projet.id }}">
+                                <input type="number" name="montant" min="1" step="0.01" required
+                                       style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 100px; font-size: 0.9rem;"
+                                       placeholder="Montant">
+                                <button type="submit" 
+                                        style="background: #27ae60; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; font-weight: 500;">
+                                    💰 Investir
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #7f8c8d;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+            <h3 style="color: #2c5530; margin-bottom: 1rem;">Aucun projet disponible</h3>
+            <p style="font-size: 1rem;">Aucun projet n'a été créé dans le système pour le moment.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .table-container {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+
+    .data-table th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #2c5530;
+    }
+
+    .data-table tr:hover {
+        background: #f8f9fa;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .dashboard-donateur {
+            padding: 10px;
+        }
+        
+        .dashboard-donateur h1 {
+            font-size: 2rem;
+        }
+        
+        .dashboard-donateur h2 {
+            font-size: 1.5rem;
+        }
+        
+        .data-table {
+            font-size: 0.9rem;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 8px 10px;
+        }
+        
+        form[style*="display: flex"] {
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        form[style*="display: flex"] input {
+            width: 100% !important;
+        }
+    }
+</style>
+{% endblock %}

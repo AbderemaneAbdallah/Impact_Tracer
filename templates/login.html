@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Connexion - Impact Tracker{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 4rem auto; padding: 2rem; background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; margin-bottom: 2rem; color: #2c3e50;">🔐 Connexion</h2>
+    
+    <form method="POST" action="{{ url_for('login') }}">
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold; color: #555;">Email</label>
+            <input type="email" name="email" required 
+                   style="width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 5px; font-size: 1rem;"
+                   placeholder="votre@email.com">
+        </div>
+        
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold; color: #555;">Mot de passe</label>
+            <input type="password" name="password" required 
+                   style="width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 5px; font-size: 1rem;"
+                   placeholder="Votre mot de passe">
+        </div>
+        
+        <button type="submit" 
+                style="width: 100%; padding: 0.75rem; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 5px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s ease;">
+            Se connecter
+        </button>
+    </form>
+
+    <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 5px; text-align: center;">
+        <h4 style="color: #666; margin-bottom: 1rem;">Comptes de test :</h4>
+        <div style="text-align: left; font-size: 0.9rem;">
+            <div><strong>Admin:</strong> admin@impact.com / admin123</div>
+            <div><strong>Chef Projet:</strong> chef.education@impact.com / chef123</div>
+            <div><strong>Donateur:</strong> donateur1@impact.com / don123</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
